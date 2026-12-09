@@ -9,6 +9,6 @@ import { routing } from "@/i18n/routing";
 export default createMiddleware(routing);
 
 export const config = {
-	/** Skip Next.js internals and files with an extension (`/sitemap.xml`, `/assets/...`). */
-	matcher: ["/((?!_next/|.*\\.).*)"],
+	/** Skip api routes, Next.js internals and files with an extension (`/sitemap.xml`, `/assets/...`). */
+	matcher: ["/((?!api/|_next/|.*\\.).*)"],
 };

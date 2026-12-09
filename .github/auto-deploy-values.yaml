@@ -23,13 +23,13 @@ ingress:
   annotations:
     traefik.ingress.kubernetes.io/router.middlewares: kube-system-redirect-https@kubernetescrd,kube-system-compress@kubernetescrd
 livenessProbe:
-  path: "/"
+  path: "/api/health/live"
   initialDelaySeconds: 15
   timeoutSeconds: 15
   scheme: "HTTP"
   probeType: "httpGet"
 readinessProbe:
-  path: "/"
+  path: "/api/health/ready"
   initialDelaySeconds: 5
   timeoutSeconds: 3
   scheme: "HTTP"
