@@ -23,12 +23,14 @@ COPY --chown=node:node package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 USER node
 
 ENV CI=true
+# Node.js is provided by the base image.
+ENV PNPM_CONFIG_RUNTIME=false
 
 RUN pnpm fetch
 
 COPY --chown=node:node ./ ./
 
-RUN pnpm install --frozen-lockfile --offline --no-runtime
+RUN pnpm install --frozen-lockfile --offline
 
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
