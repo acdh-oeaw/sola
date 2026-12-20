@@ -2,18 +2,23 @@
 # labs version is needed for `COPY --exclude`.
 # @see https://docs.docker.com/reference/dockerfile/#copy---exclude
 
+# Exact versions resolved from the `devEngines` ranges in package.json.
+ARG NODE_VERSION
+ARG PNPM_VERSION
+
 # using alpine base image to avoid `sharp` memory leaks.
 # @see https://sharp.pixelplumbing.com/install#linux-memory-allocator
 
 # build
-FROM node:26-alpine AS build
+FROM node:${NODE_VERSION:?required}-alpine AS build
+
+ARG PNPM_VERSION
+RUN npm install --global "pnpm@${PNPM_VERSION:?required}"
 
 RUN mkdir /app && chown -R node:node /app
 WORKDIR /app
 
 COPY --chown=node:node package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-
-RUN npm install --global "$(node -p 'require("./package.json").packageManager')"
 
 USER node
 
@@ -23,7 +28,7 @@ RUN pnpm fetch
 
 COPY --chown=node:node ./ ./
 
-RUN pnpm install --frozen-lockfile --offline
+RUN pnpm install --frozen-lockfile --offline --no-runtime
 
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
@@ -33,7 +38,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 RUN pnpm run build
 
 # serve
-FROM node:26-alpine AS serve
+FROM node:${NODE_VERSION}-alpine AS serve
 
 RUN mkdir /app && chown -R node:node /app
 WORKDIR /app
